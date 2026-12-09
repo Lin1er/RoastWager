@@ -1,26 +1,22 @@
 import 'dotenv/config'
 import { createPublicClient, defineChain, http } from 'viem'
 
-export const rpcUrl = process.env.CELO_RPC_URL ?? process.env.MONAD_RPC_URL
+export const rpcUrl = process.env.MONAD_RPC_URL ?? 'https://testnet-rpc.monad.xyz'
 
-if (!rpcUrl) {
-  throw new Error('Missing CELO_RPC_URL')
-}
-
-const rawChainId = process.env.CELO_CHAIN_ID ?? process.env.MONAD_CHAIN_ID
-const defaultCeloMainnetChainId = 42220
-const parsedChainId = rawChainId ? Number(rawChainId) : defaultCeloMainnetChainId
+const rawChainId = process.env.MONAD_CHAIN_ID
+const defaultMonadTestnetChainId = 10143
+const parsedChainId = rawChainId ? Number(rawChainId) : defaultMonadTestnetChainId
 
 if (!Number.isInteger(parsedChainId) || parsedChainId <= 0) {
-  throw new Error('Invalid CELO_CHAIN_ID')
+  throw new Error('Invalid MONAD_CHAIN_ID')
 }
 
-export const celoMainnet = defineChain({
+export const monadTestnet = defineChain({
   id: parsedChainId,
-  name: 'Celo Mainnet',
+  name: 'Monad Testnet',
   nativeCurrency: {
-    name: 'CELO',
-    symbol: 'CELO',
+    name: 'MON',
+    symbol: 'MON',
     decimals: 18,
   },
   rpcUrls: {
@@ -31,6 +27,6 @@ export const celoMainnet = defineChain({
 })
 
 export const publicClient = createPublicClient({
-  chain: celoMainnet,
+  chain: monadTestnet,
   transport: http(rpcUrl),
 })

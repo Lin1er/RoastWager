@@ -57,7 +57,7 @@ export default function DesktopSidebar() {
         />
         <div>
           <p className="text-base font-black tracking-tight text-[var(--text-main)]">RoastWager</p>
-          <p className="text-xs text-[var(--text-muted)]">Celo Mainnet</p>
+          <p className="text-xs text-[var(--text-muted)]">Monad Testnet</p>
         </div>
       </div>
 
