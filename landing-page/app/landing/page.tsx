@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowRight, Clock, Coins, Code, Gavel, Scale, ThumbsDown, ThumbsUp, Trophy } from "lucide-react";
 import LiveTakes from "../components/LiveTakes";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://roast-wager.vercel.app";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app-roast-wager.vercel.app";
 const GITHUB_URL = "https://github.com/Lin1er/RoastWager";
 const CONTRACT = "0x09AcB861808f014673dAED424c1ACa4a9462559E";
 const EXPLORER_URL = `https://testnet.monadvision.com/address/${CONTRACT}`;
