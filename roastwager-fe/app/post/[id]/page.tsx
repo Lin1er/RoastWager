@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPost } from "@/lib/backend";
@@ -23,14 +25,16 @@ export default function PostDetailPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] pb-24 lg:pb-10">
-      <div className="mx-auto max-w-5xl px-4 py-5 lg:px-6">
-        <h1 className="mb-4 text-2xl font-black">Market</h1>
-        <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl px-4 py-5 lg:px-6 lg:py-8">
+        <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-[var(--text-muted)] transition hover:text-[var(--text-main)]">
+          <ArrowLeft size={16} /> All takes
+        </Link>
+        <div>
           {post ? (
-            <PostCard post={post} />
+            <PostCard post={post} isDetail />
           ) : (
             <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 text-sm text-[var(--text-muted)]">
-              {postQuery.isLoading ? "Loading market..." : "Market not found yet."}
+              {postQuery.isLoading ? "Loading market…" : "This market does not exist, or it is still being indexed."}
             </div>
           )}
         </div>

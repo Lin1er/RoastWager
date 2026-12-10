@@ -86,9 +86,11 @@ function PoolBar({ post, decimals, symbol }: { post: FeedPost; decimals: number;
 export default function PostCard({
   post,
   isInExplorer = false,
+  isDetail = false,
 }: {
   post: FeedPost;
   isInExplorer?: boolean;
+  isDetail?: boolean;
 }) {
   const [showModal, setShowModal] = useState<"agree" | "disagree" | null>(null);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
@@ -224,9 +226,13 @@ export default function PostCard({
         )}
 
         <footer className="mt-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
-          <Link href={`/post/${post.id}`} className="font-semibold text-[var(--primary-soft)] hover:underline">
-            View market
-          </Link>
+          {isDetail ? (
+            <span>Market #{post.id}</span>
+          ) : (
+            <Link href={`/post/${post.id}`} className="font-semibold text-[var(--primary-soft)] hover:underline">
+              View market
+            </Link>
+          )}
           <button onClick={handleShare} className="flex items-center gap-1 transition hover:text-[var(--text-main)]">
             {copied ? <Check size={14} /> : <Share2 size={14} />}
             {copied ? "Link copied" : "Share"}
