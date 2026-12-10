@@ -47,6 +47,7 @@ export type FeedPost = {
   content: string;
   imageUrl: string | null;
   timeLeft: string;
+  endTime: string;
   myVote: VoteChoice;
   status: PostStatus;
   winningSide: number | null;

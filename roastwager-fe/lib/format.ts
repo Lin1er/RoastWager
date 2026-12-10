@@ -73,6 +73,7 @@ export function toFeedPost(post: IndexerPost, myVote: VoteChoice = null): FeedPo
     content: post.content,
     imageUrl: post.imageUrl,
     timeLeft: formatTimeLeft(post.endTime),
+    endTime: post.endTime,
     myVote,
     status: post.status,
     winningSide: post.winningSide,

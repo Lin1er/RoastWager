@@ -118,6 +118,7 @@ export default function CreatePostModal({ open, onClose }: Props) {
         content: content.trim(),
         imageUrl: imageUrl || image,
         timeLeft: "24h 0m",
+        endTime: Math.floor(Date.now() / 1000 + 86400).toString(),
         myVote: null,
         status: "active",
         winningSide: null,
