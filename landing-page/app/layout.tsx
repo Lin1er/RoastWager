@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import Analytics from "./components/Analytics";
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading", weight: ["500", "700"], display: "swap" });
@@ -31,7 +32,10 @@ export const viewport: Viewport = { themeColor: "#121015" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${body.variable} ${heading.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
