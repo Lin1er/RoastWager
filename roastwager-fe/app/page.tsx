@@ -7,7 +7,7 @@ import PostCard from "./components/Card";
 import BottomNav from "./components/BottomNavbar";
 import { Plus } from "lucide-react";
 import CreatePostModal from "./components/CreatePostModal";
-import { fetchPosts, fetchWagersByUser, getBackendApiUrl } from "@/lib/backend";
+import { fetchPosts, fetchWagersByUser } from "@/lib/backend";
 import { toFeedPost } from "@/lib/format";
 import { useOptimisticRoastWager } from "@/lib/optimistic-roastwager";
 
@@ -53,28 +53,46 @@ export default function Home() {
       .filter((post) => !indexedKeys.has(`${post.address.toLowerCase()}::${post.content.trim()}`))
       .map((post) => ({ ...post, myVote: optimisticVotes[post.id]?.choice ?? post.myVote }));
 
-    return [...pending, ...indexedPosts];
+    // Open markets first (soonest to close on top), then everything that has closed, newest first.
+    const isOpen = (post: (typeof indexedPosts)[number]) => post.status === "active" && post.timeLeft !== "Ended";
+    const open = indexedPosts.filter(isOpen).sort((a, b) => Number(a.endTime) - Number(b.endTime));
+    const closed = indexedPosts.filter((post) => !isOpen(post));
+
+    return [...pending, ...open, ...closed];
   }, [optimisticVotes, pendingPosts, postsQuery.data, wagersQuery.data]);
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] pb-24 lg:h-full lg:min-h-0 lg:pb-4">
-      <div className="mx-auto max-w-6xl px-4 py-5 lg:h-full lg:px-6 lg:py-4">
-          <section className="space-y-4 lg:h-full lg:overflow-y-auto lg:pr-1">
+      <div className="lg:h-full lg:overflow-y-auto">
+      <div className="mx-auto max-w-2xl px-4 py-5 lg:px-6 lg:py-8">
+          <section className="space-y-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h1 className="font-display text-2xl font-bold">Live takes</h1>
+                <p className="text-sm text-[var(--text-muted)]">Back the side you believe. Markets run for 24 hours.</p>
+              </div>
+              <button
+                onClick={() => setShowCreate(true)}
+                className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-110 lg:flex"
+              >
+                <Plus size={16} /> New take
+              </button>
+            </div>
             {postsQuery.isLoading && (
               <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 text-sm text-[var(--text-muted)]">
-                Loading live markets...
+                Loading takes…
               </div>
             )}
 
             {postsQuery.isError && (
               <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
-                Failed to load backend data from `{getBackendApiUrl()}`.
+                Could not load the feed right now. Try again in a moment.
               </div>
             )}
 
             {!postsQuery.isLoading && !postsQuery.isError && feedPosts.length === 0 && (
               <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 text-sm text-[var(--text-muted)]">
-                No roasts indexed yet.
+                No takes yet. Post the first one.
               </div>
             )}
 
@@ -85,12 +103,14 @@ export default function Home() {
             </div>
           </section>
       </div>
+      </div>
 
       <BottomNav />
 
       <button
         onClick={() => setShowCreate(true)}
-        className="fixed bottom-20 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-lg transition hover:bg-[var(--primary-soft)] active:scale-95 lg:bottom-8 lg:right-8"
+        aria-label="New take"
+        className="fixed bottom-24 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/30 transition hover:brightness-110 active:scale-95 lg:hidden"
       >
         <Plus size={24} />
       </button>

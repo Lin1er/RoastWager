@@ -18,7 +18,7 @@ export default function Header() {
   return (
     <div
       className="w-full h-16 flex items-center justify-between px-4 lg:hidden
-    bg-[var(--bg-card)] border-b border-[var(--border-soft)]
+    bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-soft)]
     sticky top-0 z-40"
     >
       {/* Left */}
@@ -31,7 +31,7 @@ export default function Header() {
           className="h-7 w-7 rounded-lg"
         />
 
-        <span className="text-base font-black text-[var(--text-main)] tracking-tight">
+        <span className="font-display text-base font-bold text-[var(--text-main)] tracking-tight">
           RoastWager
         </span>
         {userQuery.data?.username && (
@@ -41,15 +41,8 @@ export default function Header() {
         )}
       </div>
 
-      {/* Right
-      <button className="bg-[var(--primary)]/10 text-[var(--primary-soft)]
-      text-xs font-bold px-4 py-2 rounded-full
-      border border-[var(--primary)]/20
-      hover:bg-[var(--primary)]/20 transition">
-        Connected
-      </button> */}
 
-      <ConnectButton />
+      <ConnectButton showBalance={false} chainStatus="none" accountStatus="avatar" />
     </div>
   );
 }
