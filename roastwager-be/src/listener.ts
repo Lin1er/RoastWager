@@ -140,6 +140,31 @@ function createAutoResolveWalletClient() {
 const autoResolveWalletClient = createAutoResolveWalletClient()
 const autoResolveFailureUntil = new Map<string, number>()
 
+const ownerAbi = [
+  { type: 'function', name: 'owner', stateMutability: 'view', inputs: [], outputs: [{ name: '', type: 'address' }] },
+] as const
+
+// resolve() only accepts the contract owner or the post's creator. When the auto-resolve
+// wallet is not the owner, it can only settle its own posts, so it must not pick anyone
+// else's: those would revert forever and, being the oldest, fill every batch.
+let autoResolveCreatorFilter: Promise<string | null> | null = null
+function getAutoResolveCreatorFilter(): Promise<string | null> {
+  if (!autoResolveCreatorFilter) {
+    autoResolveCreatorFilter = (async () => {
+      const self = autoResolveWalletClient?.account?.address
+      if (!self) return null
+      const owner = await publicClient.readContract({ address: contractAddress, abi: ownerAbi, functionName: 'owner' })
+      if (owner.toLowerCase() === self.toLowerCase()) return null
+      console.log(`[AUTO_RESOLVE] ${self} is not the contract owner; only settling posts it created`)
+      return self.toLowerCase()
+    })().catch((error) => {
+      autoResolveCreatorFilter = null
+      throw error
+    })
+  }
+  return autoResolveCreatorFilter
+}
+
 function asBigint(value: unknown, fieldName: string): bigint {
   if (typeof value !== 'bigint') {
     throw new Error(`Invalid ${fieldName}`)
@@ -351,15 +376,20 @@ function normalizeLogs(
 
 async function getExpiredActivePosts(limit: number): Promise<Array<{ id: string; endTime: number }>> {
   const nowSeconds = Math.floor(Date.now() / 1000)
+  const creatorFilter = await getAutoResolveCreatorFilter()
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('posts')
     .select('id, end_time')
     .eq('status', 'active')
     .like('id', scopedPostLikePattern)
     .lte('end_time', nowSeconds)
-    .order('end_time', { ascending: true })
-    .limit(limit)
+
+  if (creatorFilter) {
+    query = query.eq('creator', creatorFilter)
+  }
+
+  const { data, error } = await query.order('end_time', { ascending: true }).limit(limit)
 
   if (error) {
     throw new Error(`Failed to fetch expired posts: ${error.message}`)
