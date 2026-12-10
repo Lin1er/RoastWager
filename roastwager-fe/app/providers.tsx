@@ -40,7 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={darkTheme()}>
+        <RainbowKitProvider theme={darkTheme({ accentColor: "#6e54ff", accentColorForeground: "#ffffff", borderRadius: "medium", overlayBlur: "small" })}>
           <OptimisticRoastWagerProvider>
             <BetPreferencesProvider>{children}</BetPreferencesProvider>
           </OptimisticRoastWagerProvider>
