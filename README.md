@@ -1,10 +1,13 @@
 # RoastWager Monorepo
 
+Network: Monad testnet (chain id 10143)
 Contract Address: 0x09AcB861808f014673dAED424c1ACa4a9462559E
 
-Backend Endpoint: https://roastwager-production.up.railway.app
-App Front-end Endpoint: https://roast-wager.vercel.app/
-Landing App Front-end Endpoint: https://landing-roast-wager.vercel.app/
+Landing: https://roast-wager.vercel.app/
+App: https://app-roast-wager.vercel.app/
+Backend Endpoint: https://api-roastwager.jameshub.fun (cek: `/health`)
+
+Backend yang di-host sekarang memakai Postgres + PostgREST sendiri (API yang sama dengan Supabase), jadi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` tetap dipakai. Auto-resolve tidak aktif di deployment ini: market yang sudah berakhir di-settle oleh pembuat post lewat tombol "Settle this market" di app.
 
 RoastWager adalah aplikasi "opini + taruhan" di mana user bisa:
 - membuat postingan opini (hot take),
